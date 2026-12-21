@@ -1,0 +1,29 @@
+server:
+  port: 18880
+  shutdown: graceful
+
+spring:
+  application:
+    name: hiera
+  threads:
+    virtual:
+      enabled: true
+  jackson:
+    default-property-inclusion: non_null
+  datasource:
+    url: jdbc:postgresql://localhost:5432/hiera
+    username: chenxuanjia
+    password: ''
+    hikari:
+      maximum-pool-size: 10
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      continue-on-error: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

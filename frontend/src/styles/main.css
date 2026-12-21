@@ -1,0 +1,39 @@
+:root {
+  --hiera-bg: #f5f7fa;
+  --hiera-panel: #ffffff;
+  --hiera-border: #e4e7ed;
+  --hiera-text: #1f2d3d;
+  --hiera-muted: #909399;
+  --hiera-primary: #1f6feb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--hiera-bg);
+  color: var(--hiera-text);
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--hiera-primary);
+  text-decoration: none;
+}
+
+.mono {
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.muted {
+  color: var(--hiera-muted);
+}

@@ -1,0 +1,130 @@
+package com.hiera.api.persistence;
+
+import com.hiera.ledger.Ledger;
+import com.hiera.ledger.LedgerEvent;
+import com.hiera.ledger.LedgerEventType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+
+public class JdbcLedger implements Ledger {
+
+    private static final String GENESIS = "0".repeat(64);
+    private final JdbcTemplate jdbc;
+    private final Clock clock;
+
+    public JdbcLedger(JdbcTemplate jdbc, Clock clock) {
+        this.jdbc = jdbc;
+        this.clock = clock;
+    }
+
+    private final RowMapper<LedgerEvent> mapper = (rs, n) -> new LedgerEvent(
+            rs.getLong("sequence"), rs.getString("payment_id"), rs.getString("tenant_id"),
+            LedgerEventType.valueOf(rs.getString("type")), rs.getTimestamp("occurred_at").toInstant(),
+            parseJsonObject(rs.getString("attributes")), rs.getString("previous_hash"), rs.getString("hash"));
+
+    /** Minimal parser for the flat string->string JSON objects written by {@link #toJson}. */
+    static Map<String, String> parseJsonObject(String json) {
+        Map<String, String> out = new HashMap<>();
+        if (json == null || json.isBlank() || json.equals("{}")) return out;
+        int i = 0, len = json.length();
+        while (i < len) {
+            while (i < len && !Character.isLetterOrDigit(json.charAt(i)) && json.charAt(i) != '"') i++;
+            if (i >= len) break;
+            // parse a JSON string starting at i
+            StringBuilder key = parseJsonString(json, i);
+            int[] pos = {i + key.length() + 2};
+            // find colon
+            while (pos[0] < len && json.charAt(pos[0]) != ':') pos[0]++;
+            pos[0]++;
+            while (pos[0] < len && Character.isWhitespace(json.charAt(pos[0]))) pos[0]++;
+            StringBuilder val = parseJsonString(json, pos[0]);
+            pos[0] += val.length() + 2;
+            out.put(key.toString(), val.toString());
+            i = pos[0];
+        }
+        return out;
+    }
+
+    private static StringBuilder parseJsonString(String s, int start) {
+        StringBuilder sb = new StringBuilder();
+        int i = start + 1;
+        while (i < s.length()) {
+            char c = s.charAt(i);
+            if (c == '\\' && i + 1 < s.length()) {
+                char nxt = s.charAt(i + 1);
+                sb.append(switch (nxt) {
+                    case 'n' -> '\n';
+                    case 'r' -> '\r';
+                    case 't' -> '\t';
+                    default -> nxt;
+                });
+                i += 2;
+            } else if (c == '"') {
+                break;
+            } else {
+                sb.append(c);
+                i++;
+            }
+        }
+        return sb;
+    }
+
+    @Override
+    @Transactional
+    public synchronized LedgerEvent append(String paymentId, String tenantId, LedgerEventType type, Map<String, String> attributes) {
+        Long maxSeq = jdbc.queryForObject("SELECT COALESCE(MAX(sequence),0) FROM ledger_events", Long.class);
+        long next = (maxSeq == null ? 0 : maxSeq) + 1;
+        String prev = jdbc.query("SELECT hash FROM ledger_events ORDER BY sequence DESC LIMIT 1", (rs, n) -> rs.getString(1))
+                .stream().findFirst().orElse(GENESIS);
+        LedgerEvent event = LedgerEvent.create(next, paymentId, tenantId, type, clock.instant(), new TreeMap<>(attributes), prev);
+        jdbc.update("INSERT INTO ledger_events (sequence, payment_id, tenant_id, type, occurred_at, attributes, previous_hash, hash) VALUES (?, ?, ?, ?, ?, ?::jsonb, ?, ?)",
+                event.sequence(), event.paymentId(), event.tenantId(), event.type().name(),
+                Timestamp.from(event.occurredAt()), toJson(event.attributes()), event.previousHash(), event.hash());
+        return event;
+    }
+
+    private static String toJson(Map<String, String> attrs) {
+        StringBuilder sb = new StringBuilder("{");
+        boolean first = true;
+        for (Map.Entry<String, String> e : new TreeMap<>(attrs).entrySet()) {
+            if (!first) sb.append(',');
+            first = false;
+            sb.append('"').append(escape(e.getKey())).append("\":\"").append(escape(e.getValue())).append('"');
+        }
+        return sb.append('}').toString();
+    }
+
+    private static String escape(String s) {
+        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r");
+    }
+
+    @Override
+    public List<LedgerEvent> eventsFor(String paymentId) {
+        return jdbc.query("SELECT * FROM ledger_events WHERE payment_id = ? ORDER BY sequence", mapper, paymentId);
+    }
+
+    @Override
+    public Optional<LedgerEvent> lastEvent() {
+        return jdbc.query("SELECT * FROM ledger_events ORDER BY sequence DESC LIMIT 1", mapper).stream().findFirst();
+    }
+
+    @Override
+    public boolean verifyChain() {
+        List<LedgerEvent> all = jdbc.query("SELECT * FROM ledger_events ORDER BY sequence", mapper);
+        String prev = GENESIS;
+        for (LedgerEvent e : all) {
+            if (!e.isIntact() || !e.previousHash().equals(prev)) return false;
+            prev = e.hash();
+        }
+        return true;
+    }
+}
