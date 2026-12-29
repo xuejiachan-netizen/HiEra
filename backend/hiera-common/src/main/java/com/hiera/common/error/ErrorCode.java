@@ -3,14 +3,18 @@ package com.hiera.common.error;
 /** Stable machine-readable error codes exposed over the API. */
 public enum ErrorCode {
     INVALID_REQUEST("Invalid request"),
-    QUOTA_EXCEEDED("Quota exceeded"),
-    MERCHANT_NOT_ALLOWED("Merchant not allowed"),
-    INVALID_MANDATE("Invalid mandate"),
+    NOT_FOUND("Not found"),
     DUPLICATE_REQUEST("Duplicate request"),
-    APPROVAL_TIMEOUT("Approval timed out"),
-    PROTOCOL_UNSUPPORTED("Protocol unsupported"),
+    UNAUTHORIZED("Unauthorized"),
+    FORBIDDEN("Forbidden"),
+    OUT_OF_STOCK("Out of stock"),
+    INSUFFICIENT_STOCK("Insufficient stock"),
+    PRICE_EXPIRED("Price expired"),
+    INVALID_STATE("Invalid state transition"),
     PAYMENT_FAILED("Payment failed"),
-    NOT_FOUND("Not found");
+    REFUND_EXCEEDS_PAID("Refund exceeds paid amount"),
+    RISK_REJECTED("Risk rule rejected"),
+    INTERNAL_ERROR("Internal error");
 
     private final String defaultMessage;
 

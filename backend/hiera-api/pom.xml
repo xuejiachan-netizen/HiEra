@@ -9,8 +9,60 @@
         <version>0.1.0-SNAPSHOT</version>
     </parent>
     <artifactId>hiera-api</artifactId>
-    <name>HiEra :: API</name>
+    <name>HiEra :: api</name>
     <dependencies>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-fulfillment</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-after-sales</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-order</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-checkout</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-cart</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-promotion</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-inventory</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-pricing</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-catalog</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-ledger</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-platform</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-payment</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
@@ -20,25 +72,12 @@
             <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.postgresql</groupId>
-            <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.hiera</groupId>
-            <artifactId>hiera-orchestrator</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.hiera</groupId>
-            <artifactId>hiera-agent-runtime</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.hiera</groupId>
-            <artifactId>hiera-protocol-x402</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.hiera</groupId>
-            <artifactId>hiera-protocol-ap2</artifactId>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

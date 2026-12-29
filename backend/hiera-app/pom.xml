@@ -13,7 +13,20 @@
     <dependencies>
         <dependency>
             <groupId>com.hiera</groupId>
+            <artifactId>hiera-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
             <artifactId>hiera-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

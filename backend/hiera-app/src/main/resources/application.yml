@@ -15,12 +15,24 @@ spring:
     username: chenxuanjia
     password: ''
     hikari:
-      maximum-pool-size: 10
+      maximum-pool-size: 30
   sql:
     init:
       mode: always
       schema-locations: classpath:schema.sql
       continue-on-error: false
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+hiera:
+  outbox:
+    relay-interval-ms: 2000
 
 management:
   endpoints:

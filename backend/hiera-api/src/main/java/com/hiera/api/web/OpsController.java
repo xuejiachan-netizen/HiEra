@@ -1,7 +1,5 @@
 package com.hiera.api.web;
 
-import com.hiera.approval.ApprovalService;
-import com.hiera.approval.ApprovalTask;
 import com.hiera.ledger.Ledger;
 import com.hiera.ledger.LedgerEvent;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,22 +9,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Read-side endpoints for approvals and the audit ledger. */
+/** Read-side endpoints for the immutable audit ledger. */
 @RestController
 @RequestMapping("/v1")
 public class OpsController {
 
-    private final ApprovalService approvals;
     private final Ledger ledger;
 
-    public OpsController(ApprovalService approvals, Ledger ledger) {
-        this.approvals = approvals;
+    public OpsController(Ledger ledger) {
         this.ledger = ledger;
-    }
-
-    @GetMapping("/approvals/pending")
-    public List<ApprovalTask> pendingApprovals() {
-        return approvals.pending();
     }
 
     @GetMapping("/ledger/{paymentId}")

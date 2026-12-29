@@ -1,91 +1,54 @@
-// Types mirroring the backend REST contract (see docs/frontend-requirements.md §4).
-
-export type PaymentStatus =
-  | 'PENDING'
-  | 'DECIDED'
-  | 'AWAITING_APPROVAL'
-  | 'EXECUTING'
-  | 'SUCCEEDED'
-  | 'FAILED'
-  | 'REJECTED'
-  | 'EXPIRED'
-
-export interface PaymentView {
-  id: string
-  tenantId: string
-  agentId: string
-  merchant: string
-  amount: string
-  currency: string
-  purpose: string
-  status: PaymentStatus
-  approvalTaskId: string | null
-  protocolReference: string | null
-  failureReason: string | null
-}
-
-export interface CreatePaymentRequest {
-  tenantId: string
-  agentId: string
-  merchant: string
-  amount: string
-  currency: string
-  purpose: string
-  idempotencyKey: string
-  mandateId: string
-  credential: string
-}
-
-export interface ApprovalDecision {
-  approver: string
-  comment: string
-}
-
-export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED'
-
-export interface ApprovalTask {
-  id: string
-  paymentId: string
-  tenantId: string
-  reason: string
-  approvers: string[]
-  createdAt: string
-  expiresAt: string
-  status: ApprovalStatus
-  decidedBy: string | null
-  comment: string | null
-  decidedAt: string | null
-}
-
-export type LedgerEventType =
-  | 'MANDATE_VERIFIED'
-  | 'POLICY_EVALUATED'
-  | 'APPROVAL_REQUESTED'
-  | 'APPROVED'
-  | 'REJECTED'
-  | 'PAYMENT_SUBMITTED'
-  | 'PAYMENT_SETTLED'
-  | 'PAYMENT_FAILED'
-  | 'RECONCILED'
-  | 'POLICY_CHANGED'
-  | 'KEY_ROTATED'
-
-export interface LedgerEvent {
-  sequence: number
-  paymentId: string
-  tenantId: string
-  type: LedgerEventType
-  occurredAt: string
-  attributes: Record<string, string>
-  previousHash: string
-  hash: string
-}
-
 export interface ApiError {
-  code: string
-  message: string
+  code?: string
+  message?: string
 }
 
-export interface LedgerHealth {
-  chainIntact: boolean
+export interface SkuItem {
+  id: string
+  spu_id: string
+  sku_code: string
+  title: string
+  price: string | null
+  currency: string
+  attributes?: Record<string, string>
+}
+
+export interface CartItem {
+  id: string
+  sku_id: string
+  quantity: number
+  selected: boolean
+  sku_status: string
+  title: string
+}
+
+export interface CheckoutQuote {
+  userId: string
+  lines: Array<{
+    skuId: string
+    quantity: number
+    priceId: string
+    unitPrice: string
+    subtotal: string
+    currency: string
+  }>
+  subtotal: string
+  discount: string
+  freight: string
+  payable: string
+  currency: string
+  quotedAt: string
+}
+
+export interface OrderView {
+  id: string
+  order_no: string
+  user_id: string
+  subtotal: string
+  discount: string
+  freight: string
+  payable: string
+  currency: string
+  status: string
+  created_at: string
 }

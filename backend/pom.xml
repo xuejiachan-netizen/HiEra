@@ -16,19 +16,22 @@
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>HiEra :: Parent</name>
-    <description>Agentic payment orchestration platform</description>
-
+    <description>AI-enabled high-concurrency e-commerce platform</description>
     <modules>
         <module>hiera-common</module>
-        <module>hiera-mandate</module>
         <module>hiera-ledger</module>
-        <module>hiera-policy-engine</module>
-        <module>hiera-protocol-spi</module>
-        <module>hiera-protocol-x402</module>
-        <module>hiera-protocol-ap2</module>
-        <module>hiera-agent-runtime</module>
-        <module>hiera-approval</module>
-        <module>hiera-orchestrator</module>
+        <module>hiera-platform</module>
+        <module>hiera-iam</module>
+        <module>hiera-catalog</module>
+        <module>hiera-pricing</module>
+        <module>hiera-inventory</module>
+        <module>hiera-promotion</module>
+        <module>hiera-cart</module>
+        <module>hiera-checkout</module>
+        <module>hiera-order</module>
+        <module>hiera-payment</module>
+        <module>hiera-after-sales</module>
+        <module>hiera-fulfillment</module>
         <module>hiera-api</module>
         <module>hiera-app</module>
     </modules>
@@ -38,10 +41,17 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <assertj.version>3.27.7</assertj.version>
+        <mybatis-plus.version>3.5.19</mybatis-plus.version>
     </properties>
-
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-bom</artifactId>
+                <version>${mybatis-plus.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.junit.platform</groupId>
                 <artifactId>junit-platform-commons</artifactId>
@@ -79,47 +89,67 @@
             </dependency>
             <dependency>
                 <groupId>com.hiera</groupId>
-                <artifactId>hiera-mandate</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.hiera</groupId>
                 <artifactId>hiera-ledger</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hiera</groupId>
-                <artifactId>hiera-policy-engine</artifactId>
+                <artifactId>hiera-platform</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hiera</groupId>
-                <artifactId>hiera-protocol-spi</artifactId>
+                <artifactId>hiera-iam</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hiera</groupId>
-                <artifactId>hiera-protocol-x402</artifactId>
+                <artifactId>hiera-catalog</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hiera</groupId>
-                <artifactId>hiera-protocol-ap2</artifactId>
+                <artifactId>hiera-pricing</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hiera</groupId>
-                <artifactId>hiera-agent-runtime</artifactId>
+                <artifactId>hiera-inventory</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hiera</groupId>
-                <artifactId>hiera-approval</artifactId>
+                <artifactId>hiera-promotion</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.hiera</groupId>
-                <artifactId>hiera-orchestrator</artifactId>
+                <artifactId>hiera-cart</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hiera</groupId>
+                <artifactId>hiera-checkout</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hiera</groupId>
+                <artifactId>hiera-order</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hiera</groupId>
+                <artifactId>hiera-payment</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hiera</groupId>
+                <artifactId>hiera-after-sales</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.hiera</groupId>
+                <artifactId>hiera-fulfillment</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

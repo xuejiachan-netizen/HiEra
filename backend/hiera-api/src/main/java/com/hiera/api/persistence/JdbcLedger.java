@@ -5,7 +5,6 @@ import com.hiera.ledger.LedgerEvent;
 import com.hiera.ledger.LedgerEventType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.Clock;
@@ -18,6 +17,7 @@ import java.util.TreeMap;
 public class JdbcLedger implements Ledger {
 
     private static final String GENESIS = "0".repeat(64);
+    private static final long LEDGER_LOCK_KEY = 731_952_026_2026L;
     private final JdbcTemplate jdbc;
     private final Clock clock;
 
@@ -39,17 +39,14 @@ public class JdbcLedger implements Ledger {
         while (i < len) {
             while (i < len && !Character.isLetterOrDigit(json.charAt(i)) && json.charAt(i) != '"') i++;
             if (i >= len) break;
-            // parse a JSON string starting at i
             StringBuilder key = parseJsonString(json, i);
             int[] pos = {i + key.length() + 2};
-            // find colon
             while (pos[0] < len && json.charAt(pos[0]) != ':') pos[0]++;
             pos[0]++;
             while (pos[0] < len && Character.isWhitespace(json.charAt(pos[0]))) pos[0]++;
             StringBuilder val = parseJsonString(json, pos[0]);
-            pos[0] += val.length() + 2;
             out.put(key.toString(), val.toString());
-            i = pos[0];
+            i = pos[0] + val.length() + 2;
         }
         return out;
     }
@@ -79,14 +76,19 @@ public class JdbcLedger implements Ledger {
     }
 
     @Override
-    @Transactional
-    public synchronized LedgerEvent append(String paymentId, String tenantId, LedgerEventType type, Map<String, String> attributes) {
-        Long maxSeq = jdbc.queryForObject("SELECT COALESCE(MAX(sequence),0) FROM ledger_events", Long.class);
-        long next = (maxSeq == null ? 0 : maxSeq) + 1;
-        String prev = jdbc.query("SELECT hash FROM ledger_events ORDER BY sequence DESC LIMIT 1", (rs, n) -> rs.getString(1))
-                .stream().findFirst().orElse(GENESIS);
-        LedgerEvent event = LedgerEvent.create(next, paymentId, tenantId, type, clock.instant(), new TreeMap<>(attributes), prev);
-        jdbc.update("INSERT INTO ledger_events (sequence, payment_id, tenant_id, type, occurred_at, attributes, previous_hash, hash) VALUES (?, ?, ?, ?, ?, ?::jsonb, ?, ?)",
+    public LedgerEvent append(String paymentId, String tenantId, LedgerEventType type, Map<String, String> attributes) {
+        // Serialises sequence allocation, previous-hash lookup and insert across all application instances.
+        jdbc.execute("SELECT pg_advisory_xact_lock(" + LEDGER_LOCK_KEY + ")");
+        Long next = jdbc.queryForObject("SELECT nextval('ledger_event_seq')", Long.class);
+        String prev = jdbc.query("SELECT hash FROM ledger_events ORDER BY sequence DESC LIMIT 1",
+                (rs, n) -> rs.getString(1)).stream().findFirst().orElse(GENESIS);
+        LedgerEvent event = LedgerEvent.create(next == null ? 0 : next, paymentId, tenantId, type,
+                clock.instant(), new TreeMap<>(attributes), prev);
+        jdbc.update("""
+                INSERT INTO ledger_events (sequence, payment_id, tenant_id, type, occurred_at,
+                    attributes, previous_hash, hash)
+                VALUES (?, ?, ?, ?, ?, ?::jsonb, ?, ?)
+                """,
                 event.sequence(), event.paymentId(), event.tenantId(), event.type().name(),
                 Timestamp.from(event.occurredAt()), toJson(event.attributes()), event.previousHash(), event.hash());
         return event;
