@@ -344,9 +344,18 @@ CREATE TABLE IF NOT EXISTS after_sales (
     currency CHAR(3) NOT NULL DEFAULT 'CNY',
     status VARCHAR(32) NOT NULL,
     idempotency_key VARCHAR(256) NOT NULL,
+    provider_scope VARCHAR(128) NOT NULL DEFAULT 'ecommerce-sandbox',
+    provider_refund_id VARCHAR(128),
+    evidence_ref TEXT,
+    handoff_reason TEXT,
     created_at TIMESTAMPTZ NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL
 );
+ALTER TABLE after_sales ADD COLUMN IF NOT EXISTS provider_scope VARCHAR(128) NOT NULL DEFAULT 'ecommerce-sandbox';
+ALTER TABLE after_sales ADD COLUMN IF NOT EXISTS provider_refund_id VARCHAR(128);
+ALTER TABLE after_sales ADD COLUMN IF NOT EXISTS evidence_ref TEXT;
+ALTER TABLE after_sales ADD COLUMN IF NOT EXISTS handoff_reason TEXT;
+ALTER TABLE after_sales ADD COLUMN IF NOT EXISTS account_scope VARCHAR(128) NOT NULL DEFAULT 'ecommerce-sandbox';
 CREATE UNIQUE INDEX IF NOT EXISTS ux_after_sales_idempotency ON after_sales (idempotency_key);
 CREATE INDEX IF NOT EXISTS idx_after_sales_order ON after_sales (order_id);
 
@@ -358,9 +367,26 @@ CREATE TABLE IF NOT EXISTS refunds (
     currency CHAR(3) NOT NULL DEFAULT 'CNY',
     status VARCHAR(32) NOT NULL,
     external_ref VARCHAR(128),
+    provider_scope VARCHAR(128) NOT NULL DEFAULT 'ecommerce-sandbox',
+    idempotency_key VARCHAR(256) NOT NULL,
+    attempt_count INT NOT NULL DEFAULT 1,
+    deadline_at TIMESTAMPTZ,
+    next_poll_at TIMESTAMPTZ,
+    last_error TEXT,
     created_at TIMESTAMPTZ NOT NULL
 );
+ALTER TABLE refunds ADD COLUMN IF NOT EXISTS provider_scope VARCHAR(128) NOT NULL DEFAULT 'ecommerce-sandbox';
+ALTER TABLE refunds ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(256);
+ALTER TABLE refunds ADD COLUMN IF NOT EXISTS attempt_count INT NOT NULL DEFAULT 1;
+ALTER TABLE refunds ADD COLUMN IF NOT EXISTS deadline_at TIMESTAMPTZ;
+ALTER TABLE refunds ADD COLUMN IF NOT EXISTS next_poll_at TIMESTAMPTZ;
+ALTER TABLE refunds ADD COLUMN IF NOT EXISTS last_error TEXT;
+UPDATE refunds SET idempotency_key = id WHERE idempotency_key IS NULL;
+ALTER TABLE refunds ADD COLUMN IF NOT EXISTS account_scope VARCHAR(128) NOT NULL DEFAULT 'ecommerce-sandbox';
+ALTER TABLE refunds ALTER COLUMN idempotency_key SET NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS ux_refunds_scope_idem ON refunds (provider_scope, idempotency_key);
 CREATE INDEX IF NOT EXISTS idx_refunds_after_sale ON refunds (after_sale_id);
+CREATE INDEX IF NOT EXISTS idx_refunds_poll ON refunds (status, next_poll_at);
 
 -- ============================ Fulfillment ============================
 CREATE TABLE IF NOT EXISTS shipments (
@@ -382,3 +408,21 @@ CREATE TABLE IF NOT EXISTS logistics_traces (
     occurred_at TIMESTAMPTZ NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_logistics_traces_shipment ON logistics_traces (shipment_id, occurred_at);
+
+-- ============================ Refund Provider (Q01 authoritative side) ============================
+-- Independent provider-side ledger: visible_at models query lag / lost ack / delayed settlement.
+CREATE TABLE IF NOT EXISTS provider_refund_records (
+    provider_scope VARCHAR(128) NOT NULL,
+    idempotency_key VARCHAR(256) NOT NULL,
+    provider_refund_id VARCHAR(128) NOT NULL,
+    order_id VARCHAR(64) NOT NULL,
+    payment_id VARCHAR(64) NOT NULL,
+    operation_id VARCHAR(64) NOT NULL,
+    account_id VARCHAR(128) NOT NULL,
+    amount NUMERIC(19,4) NOT NULL,
+    currency CHAR(3) NOT NULL,
+    status VARCHAR(32) NOT NULL DEFAULT 'PROCESSING',
+    visible_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (provider_scope, idempotency_key)
+);

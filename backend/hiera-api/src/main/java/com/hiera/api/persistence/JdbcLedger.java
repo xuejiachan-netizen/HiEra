@@ -28,25 +28,33 @@ public class JdbcLedger implements Ledger {
 
     private final RowMapper<LedgerEvent> mapper = (rs, n) -> new LedgerEvent(
             rs.getLong("sequence"), rs.getString("payment_id"), rs.getString("tenant_id"),
-            LedgerEventType.valueOf(rs.getString("type")), rs.getTimestamp("occurred_at").toInstant(),
+            LedgerEventType.valueOf(rs.getString("type")),
+            rs.getObject("occurred_at", java.time.OffsetDateTime.class).toInstant(),
             parseJsonObject(rs.getString("attributes")), rs.getString("previous_hash"), rs.getString("hash"));
 
-    /** Minimal parser for the flat string->string JSON objects written by {@link #toJson}. */
+    /** Parser for flat string->string JSON objects (including normalized jsonb whitespace). */
     static Map<String, String> parseJsonObject(String json) {
         Map<String, String> out = new HashMap<>();
         if (json == null || json.isBlank() || json.equals("{}")) return out;
         int i = 0, len = json.length();
         while (i < len) {
-            while (i < len && !Character.isLetterOrDigit(json.charAt(i)) && json.charAt(i) != '"') i++;
+            while (i < len && json.charAt(i) != '"') i++;
             if (i >= len) break;
+            int keyStart = i;
             StringBuilder key = parseJsonString(json, i);
-            int[] pos = {i + key.length() + 2};
-            while (pos[0] < len && json.charAt(pos[0]) != ':') pos[0]++;
-            pos[0]++;
-            while (pos[0] < len && Character.isWhitespace(json.charAt(pos[0]))) pos[0]++;
-            StringBuilder val = parseJsonString(json, pos[0]);
+            i = keyStart + key.length() + 2;
+            while (i < len && Character.isWhitespace(json.charAt(i))) i++;
+            while (i < len && Character.isWhitespace(json.charAt(i))) i++;
+            if (i >= len || json.charAt(i) != ':') break;
+            i++;
+            while (i < len && Character.isWhitespace(json.charAt(i))) i++;
+            if (i >= len || json.charAt(i) != '"') break;
+            int valStart = i;
+            StringBuilder val = parseJsonString(json, i);
             out.put(key.toString(), val.toString());
-            i = pos[0] + val.length() + 2;
+            i = valStart + val.length() + 2;
+            while (i < len && json.charAt(i) != ',') i++;
+            if (i < len) i++;
         }
         return out;
     }

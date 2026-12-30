@@ -42,13 +42,13 @@ export interface CheckoutQuote {
 
 export interface OrderView {
   id: string
-  order_no: string
-  user_id: string
+  orderNo: string
+  userId: string
   subtotal: string
   discount: string
   freight: string
   payable: string
   currency: string
   status: string
-  created_at: string
+  createdAt: string
 }

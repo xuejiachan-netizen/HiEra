@@ -19,6 +19,7 @@
     <description>AI-enabled high-concurrency e-commerce platform</description>
     <modules>
         <module>hiera-common</module>
+        <module>hiera-data</module>
         <module>hiera-ledger</module>
         <module>hiera-platform</module>
         <module>hiera-iam</module>
@@ -51,6 +52,11 @@
                 <version>${mybatis-plus.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.hiera</groupId>
+                <artifactId>hiera-data</artifactId>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.junit.platform</groupId>

@@ -15,5 +15,9 @@
             <groupId>com.hiera</groupId>
             <artifactId>hiera-common</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.hiera</groupId>
+            <artifactId>hiera-data</artifactId>
+        </dependency>
     </dependencies>
 </project>

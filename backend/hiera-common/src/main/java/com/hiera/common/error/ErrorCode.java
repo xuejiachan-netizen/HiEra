@@ -13,6 +13,8 @@ public enum ErrorCode {
     INVALID_STATE("Invalid state transition"),
     PAYMENT_FAILED("Payment failed"),
     REFUND_EXCEEDS_PAID("Refund exceeds paid amount"),
+    REFUND_HANDOFF("Refund timed out and requires manual review"),
+    REFUND_UNRESOLVED("Refund result unresolved; do not claim success"),
     RISK_REJECTED("Risk rule rejected"),
     INTERNAL_ERROR("Internal error");
 

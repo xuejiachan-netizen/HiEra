@@ -21,7 +21,7 @@ public class ApiExceptionHandler {
             case DUPLICATE_REQUEST, INVALID_STATE -> HttpStatus.CONFLICT;
             case UNAUTHORIZED -> HttpStatus.UNAUTHORIZED;
             case FORBIDDEN -> HttpStatus.FORBIDDEN;
-            case OUT_OF_STOCK, INSUFFICIENT_STOCK, PRICE_EXPIRED, RISK_REJECTED, REFUND_EXCEEDS_PAID ->
+            case OUT_OF_STOCK, INSUFFICIENT_STOCK, PRICE_EXPIRED, RISK_REJECTED, REFUND_EXCEEDS_PAID, REFUND_HANDOFF, REFUND_UNRESOLVED ->
                     HttpStatus.UNPROCESSABLE_CONTENT;
             case INTERNAL_ERROR -> HttpStatus.INTERNAL_SERVER_ERROR;
             default -> HttpStatus.BAD_REQUEST;
